@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>World Travel Guide</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@300;400;700&family=Noto+Sans+KR:wght@300;400;700&family=Playfair+Display:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { background: #08080e; color: #fff; font-family: 'Playfair Display', serif; overflow-x: hidden; cursor: none; min-height: 100vh; }
+
+/* CURSOR */
+#cur  { position: fixed; width: 10px; height: 10px; background: #fff; border-radius: 50%; pointer-events: none; z-index: 99999; transform: translate(-50%,-50%); left: -20px; top: -20px; }
+#cur2 { position: fixed; width: 30px; height: 30px; border: 1px solid rgba(255,255,255,0.35); border-radius: 50%; pointer-events: none; z-index: 99998; transform: translate(-50%,-50%); left: -20px; top: -20px; transition: left 0.1s ease, top 0.1s ease; }
+
+/* PAGES */
+.pg { display: none; width: 100%; min-height: 100vh; animation: pgIn 0.5s ease; }
+.pg.on { display: block; }
+#home.on { display: flex; flex-direction: column; height: 100vh; }
+@keyframes pgIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+
+/* HOME HEADER */
+.home-top { text-align: center; padding: 52px 20px 30px; flex-shrink: 0; }
+.home-top h1 { font-size: clamp(1.4rem, 3.5vw, 3rem); letter-spacing: 0.3em; text-transform: uppercase; animation: slideDown 0.8s ease both 0.2s; opacity: 0; }
+.home-top p  { color: rgba(255,255,255,0.38); letter-spacing: 0.18em; font-size: 0.82rem; animation: slideDown 0.8s ease both 0.5s; opacity: 0; margin-top: 8px; }
+@keyframes slideDown { from { opacity: 0; transform: translateY(-16px); } to { opacity: 1; transform: translateY(0); } }
+
+/* PANELS */
+.panels { display: flex; flex: 1; gap: 3px; overflow: hidden; }
+.panel  { flex: 1; position: relative; overflow: hidden; transition: flex 0.65s cubic-bezier(0.4,0,0.2,1); cursor: none; }
+.panel:hover { flex: 3.2; }
+.panel-img { position: absolute; inset: 0; background-size: cover; background-position: center; transition: transform 0.65s ease; }
+.panel:hover .panel-img { transform: scale(1.06); }
+.panel-ov   { position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,0.75) 0%, transparent 60%); }
+.panel-body { position: absolute; bottom: 0; left: 0; right: 0; padding: 36px 28px; }
+.panel-flag { font-size: 1.8rem; display: block; margin-bottom: 8px; }
+.panel-name { font-size: 2rem; font-weight: 700; display: block; line-height: 1; }
+.panel-nat  { font-size: 0.95rem; opacity: 0.55; display: block; margin: 6px 0 14px; }
+.panel-hint { font-size: 0.72rem; letter-spacing: 0.18em; text-transform: uppercase; color: rgba(255,255,255,0.65); opacity: 0; transform: translateY(8px); transition: opacity 0.35s, transform 0.35s; }
+.panel:hover .panel-hint { opacity: 1; transform: translateY(0); }
+.panel-btn  { display: inline-block; margin-top: 16px; padding: 11px 28px; border: 1px solid rgba(255,255,255,0.5); background: transparent; color: #fff; font-family: 'Playfair Display', serif; font-size: 0.75rem; letter-spacing: 0.15em; text-transform: uppercase; cursor: pointer; opacity: 0; transform: translateY(8px); transition: opacity 0.35s 0.05s, transform 0.35s 0.05s, background 0.25s; position: relative; z-index: 10; }
+.panel:hover .panel-btn { opacity: 1; transform: translateY(0); }
+.panel-btn:hover { background: rgba(255,255,255,0.15); }
+
+.panel-jp .panel-img { background-image: url('https://picsum.photos/seed/jp-forest/900/1200'); }
+.panel-jp .panel-name { color: #ff6b6b; }
+.panel-kr .panel-img { background-image: url('https://picsum.photos/seed/kr-city/900/1200'); }
+.panel-kr .panel-name { color: #4ecdc4; }
+.panel-us .panel-img { background-image: url('https://picsum.photos/seed/us-city/900/1200'); }
+.panel-us .panel-name { color: #5aadff; }
+
+/* HERO */
+.hero { position: relative; height: 62vh; min-height: 360px; display: flex; align-items: flex-end; padding: 52px; overflow: hidden; }
+.hero-bg { position: absolute; inset: 0; background-size: cover; background-position: center; animation: heroZoom 22s ease infinite alternate; }
+@keyframes heroZoom { from { transform: scale(1); } to { transform: scale(1.08); } }
+.hero-ov  { position: absolute; inset: 0; background: linear-gradient(to top, rgba(8,8,14,0.94) 0%, rgba(8,8,14,0.25) 55%, transparent 100%); }
+.hero-txt { position: relative; z-index: 2; }
+.hero-nat { display: block; font-size: clamp(2.8rem, 6vw, 5rem); opacity: 0.28; line-height: 1; }
+.hero-en  { display: block; font-size: clamp(2rem, 3.8vw, 3.4rem); font-weight: 700; line-height: 1.15; margin-top: 4px; }
+.back-btn { position: absolute; top: 26px; left: 36px; z-index: 10; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.2); color: #fff; padding: 9px 22px; font-family: 'Playfair Display', serif; font-size: 0.8rem; letter-spacing: 0.12em; cursor: pointer; transition: background 0.3s; }
+.back-btn:hover { background: rgba(255,255,255,0.2); }
+
+/* CONTENT */
+.cnt { background: #0d0d14; padding: 52px 40px 80px; max-width: 1360px; margin: 0 auto; }
+.sec-title { font-size: 1.5rem; letter-spacing: 0.08em; margin-bottom: 26px; padding-bottom: 13px; border-bottom: 1px solid rgba(255,255,255,0.08); }
+
+/* FLIGHTS */
+.fl-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px,1fr)); gap: 14px; margin-bottom: 56px; }
+.fl-card { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.07); padding: 22px; transition: transform 0.3s, border-color 0.3s; }
+.fl-card:hover { transform: translateY(-4px); border-color: rgba(255,255,255,0.18); }
+.fl-from { font-size: 0.65rem; letter-spacing: 0.2em; text-transform: uppercase; opacity: 0.45; margin-bottom: 5px; }
+.fl-city { font-size: 1.2rem; font-weight: 700; margin-bottom: 10px; }
+.fl-dur  { font-size: 1.7rem; font-weight: 300; margin-bottom: 6px; }
+.fl-air  { font-size: 0.75rem; opacity: 0.45; }
+
+/* SEASONS */
+.sea-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 2px; margin-bottom: 56px; }
+.sea-card { padding: 26px 18px; min-height: 170px; display: flex; flex-direction: column; justify-content: flex-end; }
+.sea-icon { font-size: 2.2rem; margin-bottom: 10px; }
+.sea-name { font-size: 0.95rem; font-weight: 700; letter-spacing: 0.08em; margin-bottom: 7px; }
+.sea-desc { font-size: 0.78rem; opacity: 0.62; line-height: 1.6; }
+.sp { background: linear-gradient(135deg, #2a1a28, #3e2232); }
+.su { background: linear-gradient(135deg, #182818, #253e1a); }
+.au { background: linear-gradient(135deg, #2a180a, #3e280a); }
+.wi { background: linear-gradient(135deg, #0a1822, #121e36); }
+
+/* TABS */
+.tabs { display: flex; gap: 2px; border-bottom: 1px solid rgba(255,255,255,0.09); margin-bottom: 28px; flex-wrap: wrap; }
+.tab  { padding: 12px 24px; background: transparent; border: none; color: rgba(255,255,255,0.38); font-family: 'Playfair Display', serif; font-size: 0.9rem; cursor: pointer; transition: color 0.3s; letter-spacing: 0.08em; position: relative; }
+.tab::after { content: ''; position: absolute; bottom: -1px; left: 0; right: 0; height: 2px; background: transparent; transition: background 0.3s; }
+.tab.on, .tab:hover { color: #fff; }
+.tab.on::after { background: #fff; }
+.cpanel { display: none; }
+.cpanel.on { display: block; }
+
+/* ATTRACTION CARDS */
+.att-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 18px; padding-top: 18px; }
+.att { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06); overflow: hidden; transition: transform 0.4s, border-color 0.4s; }
+.att:hover { transform: translateY(-6px); border-color: rgba(255,255,255,0.14); }
+.att-wrap { position: relative; }
+.att-img  { width: 100%; height: 190px; object-fit: cover; display: block; transition: transform 0.5s; }
+.att:hover .att-img { transform: scale(1.06); }
+.att-badges { position: absolute; top: 10px; left: 10px; display: flex; gap: 5px; }
+.badge  { padding: 3px 9px; font-size: 0.6rem; letter-spacing: 0.1em; text-transform: uppercase; }
+.b-day  { background: rgba(255,218,80,0.9);  color: #1a1500; }
+.b-night{ background: rgba(15,15,60,0.9);    color: #90b8ff; }
+.att-body  { padding: 16px; }
+.att-nat   { font-size: 0.95rem; opacity: 0.4; display: block; margin-bottom: 3px; }
+.att-en    { font-size: 1.05rem; font-weight: 700; display: block; margin-bottom: 5px; }
+.att-cat   { font-size: 0.65rem; letter-spacing: 0.14em; text-transform: uppercase; opacity: 0.38; margin-bottom: 9px; }
+.att-tease { font-size: 0.8rem; opacity: 0.68; line-height: 1.6; margin-bottom: 8px; }
+.att-detail{ font-size: 0.78rem; color: rgba(255,255,255,0.55); line-height: 1.7; max-height: 0; overflow: hidden; transition: max-height 0.45s ease, opacity 0.45s; opacity: 0; }
+.att:hover .att-detail { max-height: 150px; opacity: 1; }
+.tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 9px; }
+.tag  { padding: 2px 9px; font-size: 0.6rem; border-radius: 20px; letter-spacing: 0.08em; }
+.t-sp { background: rgba(255,140,175,0.15); color: #ffb0cc; }
+.t-su { background: rgba(90,200,90,0.15);   color: #88dd88; }
+.t-au { background: rgba(255,145,45,0.15);  color: #ffaa60; }
+.t-wi { background: rgba(90,145,255,0.15);  color: #88aaff; }
+.att-meta { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 11px; padding-top: 11px; border-top: 1px solid rgba(255,255,255,0.06); font-size: 0.7rem; opacity: 0.45; }
+
+/* ANIMATIONS */
+.petals, .kchars { position: fixed; inset: 0; pointer-events: none; z-index: 999; overflow: hidden; display: none; }
+.petal { position: absolute; top: -20px; border-radius: 50% 0 50% 0; background: radial-gradient(circle, #ffccd5, #ff8fa3); animation: pfall linear infinite; }
+@keyframes pfall { 0% { transform: translateY(-20px) rotate(0deg) translateX(0); opacity: 0.85; } 100% { transform: translateY(105vh) rotate(680deg) translateX(55px); opacity: 0; } }
+.kc { position: absolute; bottom: -50px; font-family: 'Noto Sans KR', sans-serif; opacity: 0.12; color: #4ecdc4; animation: krise linear infinite; }
+@keyframes krise { 0% { transform: translateY(0) rotate(-10deg); opacity: 0.12; } 100% { transform: translateY(-110vh) rotate(30deg); opacity: 0; } }
+.stars-wrap { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.star { position: absolute; background: #fff; border-radius: 50%; animation: twink ease-in-out infinite; }
+@keyframes twink { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
+
+/* REVEAL */
+.rv { opacity: 0; transform: translateY(22px); transition: opacity 0.65s ease, transform 0.65s ease; }
+.rv.vis { opacity: 1; transform: translateY(0); }
+
+/* RESPONSIVE */
+@media (max-width: 900px) { .att-grid { grid-template-columns: repeat(2,1fr); } }
+@media (max-width: 600px) {
+  .panels { flex-direction: column; }
+  .panel  { min-height: 32vh; }
+  .sea-grid { grid-template-columns: repeat(2,1fr); }
+  .att-grid { grid-template-columns: 1fr; }
+  .cnt { padding: 30px 16px 60px; }
+  .back-btn { top: 14px; left: 14px; }
+  .hero { padding: 30px; }
+}
+</style>
+</head>
+<body>
+
+<div id="cur"></div>
+<div id="cur2"></div>
+<div class="petals" id="petals"></div>
+<div class="kchars" id="kchars"></div>
+
+<!-- ======== HOME ======== -->
+<div class="pg on" id="home">
+  <div class="home-top">
+    <h1>World Travel Guide</h1>
+    <p>Discover Japan &nbsp;·&nbsp; Korea &nbsp;·&nbsp; USA</p>
+  </div>
+  <div class="panels">
+    <div class="panel panel-jp">
+      <div class="panel-img"></div>
+      <div class="panel-ov"></div>
+      <div class="panel-body">
+        <span class="panel-flag">🇯🇵</span>
+        <span class="panel-name">Japan</span>
+        <span class="panel-nat" style="font-family:'Noto Serif JP',serif">日本国</span>
+        <div class="panel-hint">Tokyo · Osaka · Kyoto</div>
+        <button class="panel-btn" onclick="go('japan')">Explore →</button>
+      </div>
+    </div>
+    <div class="panel panel-kr">
+      <div class="panel-img"></div>
+      <div class="panel-ov"></div>
+      <div class="panel-body">
+        <span class="panel-flag">🇰🇷</span>
+        <span class="panel-name">Korea</span>
+        <span class="panel-nat" style="font-family:'Noto Sans KR',sans-serif">대한민국</span>
+        <div class="panel-hint">Seoul · Busan</div>
+        <button class="panel-btn" onclick="go('korea')">Explore →</button>
+      </div>
+    </div>
+    <div class="panel panel-us">
+      <div class="panel-img"></div>
+      <div class="panel-ov"></div>
+      <div class="panel-body">
+        <span class="panel-flag">🇺🇸</span>
+        <span class="panel-name">USA</span>
+        <span class="panel-nat">United States</span>
+        <div class="panel-hint">New York · Los Angeles · Chicago</div>
+        <button class="panel-btn" onclick="go('usa')">Explore →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ======== JAPAN ======== -->
+<div class="pg" id="japan">
+  <div class="hero">
+    <div class="hero-bg" style="background-image:url('https://picsum.photos/seed/jp-hero/1600/900')"></div>
+    <div class="hero-ov"></div>
+    <div class="hero-txt">
+      <span class="hero-nat" style="font-family:'Noto Serif JP',serif;color:#ff6b6b">日本国</span>
+      <span class="hero-en" style="color:#ff6b6b">Japan</span>
+    </div>
+    <button class="back-btn" onclick="go('home')">← Home</button>
+  </div>
+  <div class="cnt">
+    <h2 class="sec-title rv">✈️ Flights to Japan</h2>
+    <div class="fl-grid rv">
+      <div class="fl-card"><div class="fl-from">From</div><div class="fl-city">🇰🇿 Almaty</div><div class="fl-dur" style="color:#ff6b6b">7h 30m</div><div class="fl-air">Air Astana · AZUR Air</div></div>
+      <div class="fl-card"><div class="fl-from">From</div><div class="fl-city">🇷🇺 Moscow</div><div class="fl-dur" style="color:#ff6b6b">9h 15m</div><div class="fl-air">Aeroflot · S7 Airlines</div></div>
+      <div class="fl-card"><div class="fl-from">From</div><div class="fl-city">🇦🇪 Dubai</div><div class="fl-dur" style="color:#ff6b6b">9h 45m</div><div class="fl-air">Emirates · JAL</div></div>
+      <div class="fl-card"><div class="fl-from">From</div><div class="fl-city">🇬🇧 London</div><div class="fl-dur" style="color:#ff6b6b">11h 50m</div><div class="fl-air">British Airways · ANA</div></div>
+    </div>
+    <h2 class="sec-title rv">🌸 Seasons</h2>
+    <div class="sea-grid rv">
+      <div class="sea-card sp"><div class="sea-icon">🌸</div><div class="sea-name">Spring</div><div class="sea-desc">Cherry blossoms fill every park. Best time for Kyoto gardens and Hanami picnics.</div></div>
+      <div class="sea-card su"><div class="sea-icon">🎆</div><div class="sea-name">Summer</div><div class="sea-desc">Festival season — fireworks, matsuri parades, and vibrant street food stalls.</div></div>
+      <div class="sea-card au"><div class="sea-icon">🍁</div><div class="sea-name">Autumn</div><div class="sea-desc">Koyo foliage turns mountains crimson and gold. Temples at their most scenic.</div></div>
+      <div class="sea-card wi"><div class="sea-icon">⛄</div><div class="sea-name">Winter</div><div class="sea-desc">Sapporo Snow Festival. Onsen hot springs and peaceful snowy temple grounds.</div></div>
+    </div>
+    <h2 class="sec-title rv">🏯 Cities</h2>
+    <div class="tabs rv">
+      <button class="tab on" onclick="city('japan','tokyo',this)">Tokyo</button>
+      <button class="tab"    onclick="city('japan','osaka',this)">Osaka</button>
+      <button class="tab"    onclick="city('japan','kyoto',this)">Kyoto</button>
+    </div>
+
+    <div class="cpanel on" id="japan-tokyo">
+      <div class="att-grid">
+        <div class="att rv"><div class="att-wrap"><img class="att-img" src="https://picsum.photos/seed/sensoji-t/800/500" alt=""><div class="att-badges"><span class="badge b-day">Day</span></div></div><div class="att-body"><span class="att-nat" style="font-family:'Noto Serif JP',serif">浅草寺</span><span class="att-en">Senso-ji Temple</span><div class="att-cat">Temple · Historic</div><div class="att-tease">Tokyo's oldest temple — a vibrant gateway to ancient Japan.</div><div class="att-detail">Founded in 628 AD. Walk through the iconic Kaminarimon gate and browse Nakamise shopping street. Arrive early morning to beat the crowds.</div><div class="tags"><span class="tag t-sp">Spring</span><span class="tag t-au">Autumn</span></div><div class="att-meta"><span>⏰ 6:00–17:00</span><span>💴 Free</span><span>📍 Asakusa</span></div></div></div>
+        <div class="att rv"><div class="att-wrap"><img class="att-img" src="https://picsum.photos/seed/shibuya-t/800/500" alt=""><div class="att-badges"><span class="badge b-night">Night</span></div></div><div class="att-body"><span class="att-nat" style="font-family:'Noto Serif JP',serif">渋谷スクランブル</span><span class="att-en">Shibuya Crossing</span><div class="att-cat">Landmark · Urban</div><div class="att-tease">The world's busiest intersection — pure organised chaos.</div><div class="att-detail">Up to 3,000 people cross simultaneously. Most stunning at night under neon lights. Grab a window seat at Starbucks above for the iconic overhead view.</div><div class="tags"><span class="tag t-su">Summer</span><span class="tag t-wi">Winter</span></div><div class="att-meta"><span>⏰ 24 hrs</span><span>💴 Free</span><span>📍 Shibuya</span></div></div></div>
+        <div class="att rv"><div class="att-wrap"><img class="att-img" src="https://picsum.photos/seed/tokyotwr-t/800/500" alt=""><div class="att-badges"><span class="badge b-night">Night</span></div></div><div class="att-body"><span class="att-nat" style="font-family:'Noto Serif JP',serif">東京タワー</span><span class="att-en">Tokyo Tower</span><div class="att-cat">Observation · Icon</div><div class="att-tease">The glowing orange icon of Tokyo's skyline.</div><div class="att-detail">This 333m landmark is illuminated every night in orange. The main deck at 150m offers stunning views over the city spread below.</div><div class="tags"><span class="tag t-wi">Winter</span><span class="tag t-sp">Spring</span></div><div class="att-meta"><span>⏰ 9:00–23:00</span><span>💴 ¥1,800</span><span>📍 Minato-ku</span></div></div></div>
+      </div>
+    </div>
+
+    <div class="cpanel" id="japan-osaka">
+      <div class="att-grid">
+        <div class="att rv"><div class="att-wrap"><img class="att-img" src="https://picsum.photos/seed/osakacstl/800/500" alt=""><div class="att-badges"><span class="badge b-day">Day</span></div></div><div class="att-body"><span class="att-nat" style="font-family:'Noto Serif JP',serif">大阪城</span><span class="att-en">Osaka Castle</span><div class="att-cat">Castle · Historic</div><div class="att-tease">A symbol of Osaka's power — majestic and surrounded by cherry trees.</div><div class="att-detail">Built in 1583 by Toyotomi Hideyoshi. The surrounding park is one of Japan's top cherry blossom spots every April.</div><div class="tags"><span class="tag t-sp">Spring</span><span class="tag t-au">Autumn</span></div><div class="att-meta"><span>⏰ 9:00–17:00</span><span>💴 ¥600</span><span>📍 Chuo-ku</span></div></div></div>
+        <div class="att rv"><div class="att-wrap"><img class="att-img" src="https://picsum.photos/seed/dotonbori-o/800/500" alt=""><div class="att-badges"><span class="badge b-night">Night</span></div></div><div class="att-body"><span class="att-nat" style="font-family:'Noto Serif JP',serif">道頓堀</span><span class="att-en">Dotonbori</span><div class="att-cat">Entertainment · Food</div><div class="att-tease">Osaka's electric heart — neon, street food, non-stop energy.</div><div class="att-detail">Try takoyaki, okonomiyaki, and fresh sushi at this legendary food street. The giant Glico Running Man sign has been the face of Osaka since 1935.</div><div class="tags"><span class="tag t-su">Summer</span><span class="tag t-wi">Winter</span></div><div class="att-meta"><span>⏰ 24 hrs</span><span>💴 Free</span><span>📍 Namba</span></div></div></div>
+        <div class="att rv"><div class="att-wrap"><img class="att-img" src="https://picsum.photos/seed/kaiyukan-o/800/500" alt=""><div class="att-badges"><span class="badge b-day">Day</span></div></div><div class="att-body"><span class="att-nat" style="font-family:'Noto Serif JP',serif">海遊館</span><span class="att-en">Kaiyukan Aquarium</span><div class="att-cat">Aquarium · Family</div><div class="att-tease">One of the world's largest aquariums — whale sharks await.</div><div class="att-detail">Home to 30,000+ creatures. The 8-floor spiral walk takes you through ecosystems from the Pacific to the Arctic Ocean.</div><div class="tags"><span class="tag t-wi">Winter</span><span class="tag t-sp">Spring</span></div><div class="att-meta"><span>⏰ 10:00–20:00</span><span>💴 ¥2,700</span><span>📍 Minato-ku</span></div></div></div>
+      </div>
+    </div>
+
+    <div class="cpanel" id="japan-kyoto">
+      <div class="att-grid">
+        <div class="att rv"><div class="att-wrap"><img class="att-img" src="https://picsum.photos/seed/fushimi-k/800/500" alt=""><div class="att-badges"><span class="badge b-day">Day</span></div></div><div class="att-body"><span class="att-nat" style="font-family:'Noto Serif JP',serif">伏見稲荷大社</span><span class="att-en">Fushimi Inari Shrine</span><div class="att-cat">Shrine · Nature</div><div class="att-tease">10,000 orange torii gates winding up a sacred mountain.</div><div class="att-detail">Thousands of vermilion torii gates form tunnels up Mt. Inari. The full hike takes 2–3 hours. Visit at dawn before the crowds arrive.</div><div class="tags"><span class="tag t-sp">Spring</span><span class="tag t-au">Autumn</span></div><div class="att-meta"><span>⏰ 24 hrs</span><span>💴 Free</span><span>📍 Fushimi-ku</span></div></div></div>
+        <div class="att rv"><div class="att-wrap"><img class="att-img" src="https://picsum.photos/seed/bamboo-k/800/500" alt=""><div class="att-badges"><span class="badge b-day">Day</span></div></div><div class="att-body"><span class="att-nat" style="font-family:'Noto Serif JP',serif">嵐山竹林</span><span class="att-en">Arashiyama Bamboo Grove</span><div class="att-cat">Nature · Walk</div><div class="att-tease">A dreamlike path through towering green bamboo.</div><div class="att-detail">Listed among Japan's top 100 soundscapes. Visit at dawn before crowds. Nearby Tenryu-ji zen garden is equally spectacular.</div><div class="tags"><span class="tag t-sp">Spring</span><span class="tag t-su">Summer</span></div><div class="att-meta"><span>⏰ 24 hrs</span><span>💴 Free</span><span>📍 Arashiyama</span></div></div></div>
+        <div class="att rv"><div class="att-wrap"><img class="att-img" src="https://picsum.photos/seed/kinkaku-k/800/500" alt=""><div class="att-badges"><span class="badge b-day">Day</span></div></div><div class="att-body"><span class="att-nat" style="font-family:'Noto Serif JP',serif">金閣寺</span><span class="att-en">Kinkaku-ji Golden Pavilion</span><div class="att-cat">Temple · UNESCO</div><div class="att-tease">A pure gold temple reflected in a tranquil mirror pond.</div><div class="att-detail">Top two floors covered in gold leaf. Built in 1397. Snow on the golden roof in winter creates one of Japan's most iconic images.</div><div class="tags"><span class="tag t-wi">Winter</span><span class="tag t-sp">Spring</span></div><div class="att-meta"><span>⏰ 9:00–17:00</span><span>💴 ¥500</span><span>📍 Kita-ku</span></div></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ======== KOREA ======== -->
+<div class="pg" id="korea">
+  <div class="hero">
+    <div class="hero-bg" style="background-image:url('https://picsum.photos/seed/kr-hero/1600/900')"></div>
+    <div class="hero-ov"></div>
+    <div class="hero-txt">
+      <span class="hero-nat" style="font-family:'Noto Sans KR',sans-serif;color:#4ecdc4">대한민국</span>
+      <span class="hero-en" style="color:#4ecdc4">South Korea</span>
+    </div>
+    <button class="back-btn" onclick="go('home')">← Home</button>
+  </div>
+  <div class="cnt">
+    <h2 class="sec-title rv">✈️ Flights to Korea</h2>
+    <div class="fl-grid rv">
+      <div class="fl-card"><div class="fl-from">From</div><div class="fl-city">🇰🇿 Almaty</div><div class="fl-dur" style="color:#4ecdc4">6h 00m</div><div class="fl-air">Air Astana · Korean Air</div></div>
+      <div class="fl-card"><div class="fl-from">From</div><div class="fl-city">🇷🇺 Moscow</div><div class="fl-dur" style="color:#4ecdc4">8h 30m</div><div class="fl-air">Aeroflot · Asiana Airlines</div></div>
+      <div class="fl-card"><div class="fl-from">From</div><div class="fl-city">🇦🇪 Dubai</div><div class="fl-dur" style="color:#4ecdc4">8h 15m</div><div class="fl-air">Emirates · Korean Air</div></div>
+      <div class="fl-card"><div class="fl-from">From</div><div class="fl-city">🇬🇧 London</div><div class="fl-dur" style="color:#4ecdc4">11h 00m</div><div class="fl-air">British Airways · Korean Air</div></div>
+    </div>
+    <h2 class="sec-title rv">🌸 Seasons</h2>
+    <div class="sea-grid rv">
+      <div class="sea-card sp"><div class="sea-icon">🌸</div><div class="sea-name">Spring</div><div class="sea-desc">Cherry blossoms along Han River and Yeouido Park. Perfect palace-hopping weather.</div></div>
+      <div class="sea-card su"><div class="sea-icon">🌊</div><div class="sea-name">Summer</div><div class="sea-desc">Haeundae Beach in Busan, beach festivals, and the vibrant K-culture season.</div></div>
+      <div class="sea-card au"><div class="sea-icon">🍂</div><div class="sea-name">Autumn</div><div class="sea-desc">Seoraksan national park blazes red and gold. Korea's best hiking season.</div></div>
+      <div class="sea-card wi"><div class="sea-icon">⛷️</div><div class="sea-name">Winter</div><div class="sea-desc">Ski resorts in Pyeongchang. Snow-dusted palace rooftops look magical.</div></div>
+    </div>
+    <h2 class="sec-title rv">🏙️ Cities</h2>
+    <div class="tabs rv">
+      <button class="tab on" onclick="city('korea','seoul',this)">Seoul</button>
+      <button class="tab"    onclick="city('korea','busan',this)">Busan</button>
+    </div>
+
+    <div class="cpanel on" id="korea-seoul">
+      <div class="att-grid">
+        <div class="att rv"><div class="att-wrap"><img class="att-img" src="https://picsum.photos/seed/gyeongbok-s/800/500" alt=""><div class="att-badges"><span class="badge b-day">Day</span></div></div><div class="att-body"><span class="att-nat" style="font-family:'Noto Sans KR',sans-serif">경복궁</span><span class="att-en">Gyeongbokgung Palace</span><div class="att-cat">Palace · Historic</div><div class="att-tease">The grand heart of the Joseon Dynasty's royal power.</div><div class="att-detail">Built in 1395 with 330 buildings across 40 hectares. Changing of the Guard twice daily. Rent a hanbok and get free entry.</div><div class="tags"><span class="tag t-sp">Spring</span><span class="tag t-au">Autumn</span></div><div class="att-meta"><span>⏰ 9:00–18:00</span><span>💰 ₩3,000</span><span>📍 Jongno-gu</span></div></div></div>
+        <div class="att rv"><div class="att-wrap"><img class="att-img" src="https://picsum.photos/seed/myeongdong-s/800/500" alt=""><div class="att-badges"><span class="badge b-night">Night</span></div></div><div class="att-body"><span class="att-nat" style="font-family:'Noto Sans KR',sans-serif">명동</span><span class="att-en">Myeongdong</span><div class="att-cat">Shopping · Street Food</div><div class="att-tease">Seoul's ultimate K-beauty and street food district.</div><div class="att-detail">Hundreds of K-beauty shops and food vendors. Try fish-shaped pastries (붕어빵), spicy tteokbokki, and tornado potatoes. Electric at night.</div><div class="tags"><span class="tag t-wi">Winter</span><span class="tag t-su">Summer</span></div><div class="att-meta"><span>⏰ 10:00–22:00</span><span>💰 Free</span><span>📍 Jung-gu</span></div></div></div>
+        <div class="att rv"><div class="att-wrap"><img class="att-img" src="https://picsum.photos/seed/nseoul-s/800/500" alt=""><div class="att-badges"><span class="badge b-night">Night</span></div></div><div class="att-body"><span class="att-nat" style="font-family:'Noto Sans KR',sans-serif">남산서울타워</span><span class="att-en">N Seoul Tower</span><div class="att-cat">Observation · Romantic</div><div class="att-tease">Seoul's most romantic spot — millions of love locks.</div><div class="att-detail">Atop Namsan Mountain with 360° views of Seoul. Fences covered in padlocks from couples worldwide. Magical when the city lights up at night.</div><div class="tags"><span class="tag t-au">Autumn</span><span class="tag t-wi">Winter</span></div><div class="att-meta"><span>⏰ 10:00–23:00</span><span>💰 ₩16,000</span><span>📍 Yongsan-gu</span></div></div></div>
+      </div>
+    </div>
+
+    <div class="cpanel" id="korea-busan">
+      <div class="att-grid">
+        <div class="att rv"><div class="att-wrap"><img class="att-img" src="https://picsum.photos/seed/haeundae-b/800/500" alt=""><div class="att-badges"><span class="badge b-day">Day</span></div></div><div class="att-body"><span class="att-nat" style="font-family:'Noto Sans KR',sans-serif">해운대 해수욕장</span><span class="att-en">Haeundae Beach</span><div class="att-cat">Beach · Leisure</div><div class="att-tease">Korea's most famous beach — golden sand meets modern skyline.</div><div class="att-detail">1.5km of white sand backed by luxury hotels and mountains. Packed with festivals in summer. The winter sand sculpting festival is equally stunning.</div><div class="tags"><span class="tag t-su">Summer</span><span class="tag t-wi">Winter</span></div><div class="att-meta"><span>⏰ 24 hrs</span><span>💰 Free</span><span>📍 Haeundae-gu</span></div></div></div>
+        <div class="att rv"><div class="att-wrap"><img class="att-img" src="https://picsum.photos/seed/gamcheon-b/800/500" alt=""><div class="att-badges"><span class="badge b-day">Day</span></div></div><div class="att-body"><span class="att-nat" style="font-family:'Noto Sans KR',sans-serif">감천문화마을</span><span class="att-en">Gamcheon Culture Village</span><div class="att-cat">Art · Culture</div><div class="att-tease">Korea's most colourful neighbourhood — the Santorini of Asia.</div><div class="att-detail">Pastel-painted houses on steep hillsides connected by winding alleys. Hidden murals, quirky sculptures and cosy cafes everywhere.</div><div class="tags"><span class="tag t-sp">Spring</span><span class="tag t-au">Autumn</span></div><div class="att-meta"><span>⏰ 9:00–18:00</span><span>💰 ₩2,000</span><span>📍 Saha-gu</span></div></div></div>
+        <div class="att rv"><div class="att-wrap"><img class="att-img" src="https://picsum.photos/seed/jagalchi-b/800/500" alt=""><div class="att-badges"><span class="badge b-day">Day</span></div></div><div class="att-body"><span class="att-nat" style="font-family:'Noto Sans KR',sans-serif">자갈치시장</span><span class="att-en">Jagalchi Fish Market</span><div class="att-cat">Market · Food</div><div class="att-tease">Korea's largest seafood market — alive with colour and energy.</div><div class="att-detail">Buy live seafood and have it prepared on the spot. Upper-floor restaurants serve the morning's catch. An essential stop for any seafood lover.</div><div class="tags"><span class="tag t-wi">Winter</span><span class="tag t-sp">Spring</span></div><div class="att-meta"><span>⏰ 6:00–22:00</span><span>💰 Varies</span><span>📍 Jung-gu</span></div></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ======== USA ======== -->
+<div class="pg" id="usa">
+  <div class="hero">
+    <div class="hero-bg" style="background-image:url('https://picsum.photos/seed/us-hero/1600/900')"></div>
+    <div class="hero-ov"></div>
+    <div class="stars-wrap" id="stars"></div>
+    <div class="hero-txt">
+      <span class="hero-nat" style="color:#5aadff">United States</span>
+      <span class="hero-en"  style="color:#ffd060">of America 🗽</span>
+    </div>
+    <button class="back-btn" onclick="go('home')">← Home</button>
+  </div>
+  <div class="cnt">
+    <h2 class="sec-title rv">✈️ Flights to USA</h2>
+    <div class="fl-grid rv">
+      <div class="fl-card"><div class="fl-from">From</div><div class="fl-city">🇰🇿 Almaty</div><div class="fl-dur" style="color:#5aadff">16h 00m</div><div class="fl-air">Lufthansa · United Airlines</div></div>
+      <div class="fl-card"><div class="fl-from">From</div><div class="fl-city">🇷🇺 Moscow</div><div class="fl-dur" style="color:#5aadff">11h 30m</div><div class="fl-air">Aeroflot · Delta Airlines</div></div>
+      <div class="fl-card"><div class="fl-from">From</div><div class="fl-city">🇦🇪 Dubai</div><div class="fl-dur" style="color:#5aadff">14h 20m</div><div class="fl-air">Emirates · Delta Air Lines</div></div>
+      <div class="fl-card"><div class="fl-from">From</div><div class="fl-city">🇬🇧 London</div><div class="fl-dur" style="color:#5aadff">7h 30m</div><div class="fl-air">British Airways · Virgin Atlantic</div></div>
+    </div>
+    <h2 class="sec-title rv">🌤️ Seasons</h2>
+    <div class="sea-grid rv">
+      <div class="sea-card sp"><div class="sea-icon">🌷</div><div class="sea-name">Spring</div><div class="sea-desc">Cherry blossoms in D.C. Mild NYC weather — perfect for walking the boroughs.</div></div>
+      <div class="sea-card su"><div class="sea-icon">🏖️</div><div class="sea-name">Summer</div><div class="sea-desc">Beach season in LA. NYC rooftop bars, open-air concerts and Central Park events.</div></div>
+      <div class="sea-card au"><div class="sea-icon">🍂</div><div class="sea-name">Autumn</div><div class="sea-desc">New England turns gold and red. Halloween in NYC is an unmissable spectacle.</div></div>
+      <div class="sea-card wi"><div class="sea-icon">🎄</div><div class="sea-name">Winter</div><div class="sea-desc">Christmas in New York — Rockefeller Center, Central Park in snow, holiday magic.</div></div>
+    </div>
+    <h2 class="sec-title rv">🗽 Cities</h2>
+    <div class="tabs rv">
+      <button class="tab on" onclick="city('usa','nyc',this)">New York City</button>
+      <button class="tab"    onclick="city('usa','la',this)">Los Angeles</button>
+      <button class="tab"    onclick="city('usa','chicago',this)">Chicago</button>
+    </div>
+
+    <div class="cpanel on" id="usa-nyc">
+      <div class="att-grid">
+        <div class="att rv"><div class="att-wrap"><img class="att-img" src="https://picsum.photos/seed/centralpark-n/800/500" alt=""><div class="att-badges"><span class="badge b-day">Day</span></div></div><div class="att-body"><span class="att-nat"></span><span class="att-en">Central Park</span><div class="att-cat">Park · Nature</div><div class="att-tease">843 acres of green paradise in the heart of Manhattan.</div><div class="att-detail">Rent a rowboat, visit the Met Museum, stroll to Bethesda Fountain. One of the world's greatest urban parks — magical in spring bloom.</div><div class="tags"><span class="tag t-sp">Spring</span><span class="tag t-au">Autumn</span></div><div class="att-meta"><span>⏰ 6:00–1:00</span><span>💵 Free</span><span>📍 Manhattan</span></div></div></div>
+        <div class="att rv"><div class="att-wrap"><img class="att-img" src="https://picsum.photos/seed/timessq-n/800/500" alt=""><div class="att-badges"><span class="badge b-night">Night</span></div></div><div class="att-body"><span class="att-nat"></span><span class="att-en">Times Square</span><div class="att-cat">Landmark · Entertainment</div><div class="att-tease">The crossroads of the world — dazzling and relentless.</div><div class="att-detail">200,000 people pass through daily. LED billboards blaze brightest at midnight. Catch a Broadway show, eat a NY pizza slice at 3am.</div><div class="tags"><span class="tag t-su">Summer</span><span class="tag t-wi">Winter</span></div><div class="att-meta"><span>⏰ 24 hrs</span><span>💵 Free</span><span>📍 Midtown</span></div></div></div>
+        <div class="att rv"><div class="att-wrap"><img class="att-img" src="https://picsum.photos/seed/liberty-n/800/500" alt=""><div class="att-badges"><span class="badge b-day">Day</span></div></div><div class="att-body"><span class="att-nat"></span><span class="att-en">Statue of Liberty</span><div class="att-cat">Monument · Historic</div><div class="att-tease">America's most iconic symbol — a gift from France in 1886.</div><div class="att-detail">Standing 93m tall on Liberty Island. Book crown access months ahead. Ferry views of Lower Manhattan are breathtaking.</div><div class="tags"><span class="tag t-sp">Spring</span><span class="tag t-su">Summer</span></div><div class="att-meta"><span>⏰ 9:00–17:00</span><span>💵 $24</span><span>📍 Liberty Island</span></div></div></div>
+        <div class="att rv"><div class="att-wrap"><img class="att-img" src="https://picsum.photos/seed/empire-n/800/500" alt=""><div class="att-badges"><span class="badge b-night">Night</span></div></div><div class="att-body"><span class="att-nat"></span><span class="att-en">Empire State Building</span><div class="att-cat">Observation · Iconic</div><div class="att-tease">The king of the New York skyline — a different colour every night.</div><div class="att-detail">Built in just 410 days in 1931. The 86th floor deck gives unobstructed 360° views. Go at night for the most breathtaking experience.</div><div class="tags"><span class="tag t-wi">Winter</span><span class="tag t-au">Autumn</span></div><div class="att-meta"><span>⏰ 8:00–2:00</span><span>💵 $44</span><span>📍 Midtown</span></div></div></div>
+        <div class="att rv"><div class="att-wrap"><img class="att-img" src="https://picsum.photos/seed/brooklyn-n/800/500" alt=""><div class="att-badges"><span class="badge b-day">Day</span></div></div><div class="att-body"><span class="att-nat"></span><span class="att-en">Brooklyn Bridge</span><div class="att-cat">Architecture · Walk</div><div class="att-tease">Walk 1.3km and feel New York beneath your feet.</div><div class="att-detail">Completed 1883. Walk across for views of both Manhattan and Brooklyn skylines. Sunset from the middle is one of NYC's greatest free experiences.</div><div class="tags"><span class="tag t-sp">Spring</span><span class="tag t-au">Autumn</span></div><div class="att-meta"><span>⏰ 24 hrs</span><span>💵 Free</span><span>📍 Lower Manhattan</span></div></div></div>
+        <div class="att rv"><div class="att-wrap"><img class="att-img" src="https://picsum.photos/seed/highline-n/800/500" alt=""><div class="att-badges"><span class="badge b-day">Day</span></div></div><div class="att-body"><span class="att-nat"></span><span class="att-en">The High Line</span><div class="att-cat">Park · Design</div><div class="att-tease">An elevated railway reborn as a stunning green urban park.</div><div class="att-detail">2.33km elevated park through West Chelsea. Art installations, wildflower gardens, and Hudson River views. One of NYC's most original spaces.</div><div class="tags"><span class="tag t-sp">Spring</span><span class="tag t-su">Summer</span></div><div class="att-meta"><span>⏰ 7:00–22:00</span><span>💵 Free</span><span>📍 West Chelsea</span></div></div></div>
+      </div>
+    </div>
+
+    <div class="cpanel" id="usa-la">
+      <div class="att-grid">
+        <div class="att rv"><div class="att-wrap"><img class="att-img" src="https://picsum.photos/seed/hollysign-l/800/500" alt=""><div class="att-badges"><span class="badge b-day">Day</span></div></div><div class="att-body"><span class="att-nat"></span><span class="att-en">Hollywood Sign</span><div class="att-cat">Landmark · Hike</div><div class="att-tease">The world's most recognised sign — in the hills above LA.</div><div class="att-detail">Each letter is 15m tall. Hike Hollyridge Trail for the closest legal views. Best photographed at golden hour from the Griffith Observatory overlook.</div><div class="tags"><span class="tag t-sp">Spring</span><span class="tag t-au">Autumn</span></div><div class="att-meta"><span>⏰ Sunrise–Sunset</span><span>💵 Free</span><span>📍 Hollywood Hills</span></div></div></div>
+        <div class="att rv"><div class="att-wrap"><img class="att-img" src="https://picsum.photos/seed/venice-l/800/500" alt=""><div class="att-badges"><span class="badge b-day">Day</span></div></div><div class="att-body"><span class="att-nat"></span><span class="att-en">Venice Beach Boardwalk</span><div class="att-cat">Beach · Culture</div><div class="att-tease">LA's most eccentric beach — where anything goes.</div><div class="att-detail">Street performers, bodybuilders at Muscle Beach, skaters in the world-famous skate park. Grab a burrito, people-watch all day, soak in eternal California sunshine.</div><div class="tags"><span class="tag t-su">Summer</span><span class="tag t-sp">Spring</span></div><div class="att-meta"><span>⏰ 24 hrs</span><span>💵 Free</span><span>📍 Venice, LA</span></div></div></div>
+        <div class="att rv"><div class="att-wrap"><img class="att-img" src="https://picsum.photos/seed/griffith-l/800/500" alt=""><div class="att-badges"><span class="badge b-night">Night</span></div></div><div class="att-body"><span class="att-nat"></span><span class="att-en">Griffith Observatory</span><div class="att-cat">Science · Views</div><div class="att-tease">The best free view of LA — and the stars above it.</div><div class="att-detail">Perched on Mount Hollywood. Free planetarium shows and telescope viewings nightly. At night the city lights below rival the stars. Hollywood Sign visible from the terrace.</div><div class="tags"><span class="tag t-wi">Winter</span><span class="tag t-su">Summer</span></div><div class="att-meta"><span>⏰ 12:00–22:00</span><span>💵 Free</span><span>📍 Los Feliz</span></div></div></div>
+      </div>
+    </div>
+
+    <div class="cpanel" id="usa-chicago">
+      <div class="att-grid">
+        <div class="att rv"><div class="att-wrap"><img class="att-img" src="https://picsum.photos/seed/bean-c/800/500" alt=""><div class="att-badges"><span class="badge b-day">Day</span></div></div><div class="att-body"><span class="att-nat"></span><span class="att-en">Cloud Gate (The Bean)</span><div class="att-cat">Art · Landmark</div><div class="att-tease">110 tons of polished steel — the world's largest seamless sculpture.</div><div class="att-detail">Anish Kapoor's 2006 masterpiece reflects Chicago's skyline in a distorted infinite mirror. Walk under the arch for a psychedelic reflection tunnel.</div><div class="tags"><span class="tag t-sp">Spring</span><span class="tag t-wi">Winter</span></div><div class="att-meta"><span>⏰ 6:00–23:00</span><span>💵 Free</span><span>📍 Millennium Park</span></div></div></div>
+        <div class="att rv"><div class="att-wrap"><img class="att-img" src="https://picsum.photos/seed/riverwalk-c/800/500" alt=""><div class="att-badges"><span class="badge b-night">Night</span></div></div><div class="att-body"><span class="att-nat"></span><span class="att-en">Chicago Riverwalk</span><div class="att-cat">Walk · Dining</div><div class="att-tease">America's most dramatic waterfront — skyscrapers rising above the river.</div><div class="att-detail">1.6km of riverside promenade with outdoor restaurants, bars and kayak rentals. Chicago is the birthplace of modern architecture.</div><div class="tags"><span class="tag t-su">Summer</span><span class="tag t-sp">Spring</span></div><div class="att-meta"><span>⏰ 6:00–23:00</span><span>💵 Free</span><span>📍 Downtown</span></div></div></div>
+        <div class="att rv"><div class="att-wrap"><img class="att-img" src="https://picsum.photos/seed/deepdish-c/800/500" alt=""><div class="att-badges"><span class="badge b-day">Day</span></div></div><div class="att-body"><span class="att-nat"></span><span class="att-en">Chicago Deep Dish Pizza</span><div class="att-cat">Food · Culture</div><div class="att-tease">The dish that started a war — worth every single bite.</div><div class="att-detail">Lou Malnati's or Giordano's deep-dish: layers of cheese, meat, and crushed tomatoes in a buttery crust. Allow 45 minutes cooking time, no exceptions.</div><div class="tags"><span class="tag t-wi">Winter</span><span class="tag t-au">Autumn</span></div><div class="att-meta"><span>⏰ 11:00–22:00</span><span>💵 $25–35</span><span>📍 Various</span></div></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// CURSOR
+const cur = document.getElementById('cur');
+const cur2 = document.getElementById('cur2');
+let mx=0, my=0, rx=0, ry=0;
+document.addEventListener('mousemove', e => {
+  mx = e.clientX; my = e.clientY;
+  cur.style.left = mx + 'px';
+  cur.style.top  = my + 'px';
+});
+setInterval(() => {
+  rx += (mx - rx) * 0.14;
+  ry += (my - ry) * 0.14;
+  cur2.style.left = rx + 'px';
+  cur2.style.top  = ry + 'px';
+}, 16);
+
+// NAVIGATION
+function go(id) {
+  document.querySelectorAll('.pg').forEach(p => p.classList.remove('on'));
+  document.getElementById(id).classList.add('on');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  document.getElementById('petals').style.display = 'none';
+  document.getElementById('kchars').style.display = 'none';
+  if (id === 'japan') startPetals();
+  if (id === 'korea') startHangul();
+  if (id === 'usa')   startStars();
+  setTimeout(reveal, 120);
+}
+
+// CITY TABS
+function city(country, name, btn) {
+  document.querySelectorAll('#' + country + ' .cpanel').forEach(p => p.classList.remove('on'));
+  document.querySelectorAll('#' + country + ' .tab').forEach(t => t.classList.remove('on'));
+  document.getElementById(country + '-' + name).classList.add('on');
+  btn.classList.add('on');
+  setTimeout(reveal, 80);
+}
+
+// SCROLL REVEAL
+function reveal() {
+  const wh = window.innerHeight;
+  document.querySelectorAll('.rv').forEach(el => {
+    if (el.getBoundingClientRect().top < wh - 50) el.classList.add('vis');
+  });
+}
+window.addEventListener('scroll', reveal, { passive: true });
+reveal();
+
+// JAPAN PETALS
+function startPetals() {
+  const c = document.getElementById('petals');
+  c.innerHTML = ''; c.style.display = 'block';
+  for (let i = 0; i < 40; i++) {
+    const p = document.createElement('div');
+    p.className = 'petal';
+    const s = 7 + Math.random() * 9;
+    p.style.cssText = `left:${Math.random()*100}vw;width:${s}px;height:${s}px;animation-duration:${5+Math.random()*9}s;animation-delay:${Math.random()*12}s;`;
+    c.appendChild(p);
+  }
+}
+
+// KOREA HANGUL
+function startHangul() {
+  const c = document.getElementById('kchars');
+  c.innerHTML = ''; c.style.display = 'block';
+  const ch = ['한','국','사','랑','서','울','부','산','여','행','아','름','다','운'];
+  for (let i = 0; i < 24; i++) {
+    const d = document.createElement('div');
+    d.className = 'kc';
+    d.textContent = ch[Math.floor(Math.random() * ch.length)];
+    d.style.cssText = `left:${Math.random()*100}vw;font-size:${1+Math.random()*2.2}rem;animation-duration:${8+Math.random()*13}s;animation-delay:${Math.random()*10}s;`;
+    c.appendChild(d);
+  }
+}
+
+// USA STARS
+function startStars() {
+  const c = document.getElementById('stars');
+  c.innerHTML = '';
+  for (let i = 0; i < 110; i++) {
+    const s = document.createElement('div');
+    s.className = 'star';
+    const sz = 0.8 + Math.random() * 2.2;
+    s.style.cssText = `left:${Math.random()*100}%;top:${Math.random()*100}%;width:${sz}px;height:${sz}px;animation-duration:${1+Math.random()*3.5}s;animation-delay:${Math.random()*4}s;`;
+    c.appendChild(s);
+  }
+}
+</script>
+</body>
+</html>
